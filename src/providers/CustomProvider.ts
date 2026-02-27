@@ -6,6 +6,7 @@ import { V2ex } from '../v2ex'
 export default class CustomProvider extends BaseProvider {
   private rootElements: TreeNode[] = []
   private _tipNode = new TreeNode('还没有添加自定义节点', false)
+  private _loadingNodes = new Set<TreeNode>()
 
   constructor() {
     super()
@@ -30,26 +31,71 @@ export default class CustomProvider extends BaseProvider {
     this._onDidChangeTreeData.fire(undefined)
   }
 
-  private async getElementData(root: TreeNode): Promise<TreeNode[]> {
+  private async loadPage(root: TreeNode, page: number): Promise<void> {
+    const res = await V2ex.getTopicListByNode(root.nodeName!, page)
+    root.currentPage = page
+    root.totalPage = res.totalPage
+    root.description = res.totalPage > 1 ? `第 ${page} 页` : undefined
+
+    const children: TreeNode[] = []
+
+    if (page > 1) {
+      const prev = new TreeNode('‹ 上一页', false)
+      prev.contextValue = 'nav'
+      prev.command = {
+        title: '上一页',
+        command: 'v2ex-custom.prevPage',
+        arguments: [root]
+      }
+      children.push(prev)
+    }
+
+    res.list.forEach(topic => {
+      const child = new TreeNode(topic.title, false)
+      child.topicId = topic.id
+      child.command = {
+        title: topic.title,
+        command: 'v2ex.topicItemClick',
+        tooltip: topic.title,
+        arguments: [child]
+      }
+      children.push(child)
+    })
+
+    if (page < res.totalPage) {
+      const next = new TreeNode('下一页 ›', false)
+      next.contextValue = 'nav'
+      next.command = {
+        title: '下一页',
+        command: 'v2ex-custom.nextPage',
+        arguments: [root]
+      }
+      children.push(next)
+    }
+
+    root.children = children
+    console.log(`获取到【${root.label}】第 ${page}/${res.totalPage} 页数据：${res.list.length}条`)
+  }
+
+  async prevPage(root: TreeNode): Promise<void> {
+    if (this._loadingNodes.has(root)) return
+    this._loadingNodes.add(root)
     try {
-      const res = await V2ex.getTopicListByNode(root.nodeName!)
-      const children: TreeNode[] = []
-      res.list.forEach(topic => {
-        const child = new TreeNode(topic.title, false)
-        child.topicId = topic.id
-        // 添加点击事件的命令
-        child.command = {
-          title: topic.title,
-          command: 'v2ex.topicItemClick',
-          tooltip: topic.title,
-          arguments: [child]
-        }
-        children.push(child)
-      })
-      console.log(`获取到【${root.label}】数据：${res.list.length}条`)
-      return children
-    } catch (err) {
-      throw err
+      await this.loadPage(root, root.currentPage - 1)
+      this._onDidChangeTreeData.fire(root)
+    } finally {
+      this._loadingNodes.delete(root)
+    }
+  }
+
+  async nextPage(root: TreeNode): Promise<void> {
+    if (this._loadingNodes.has(root)) return
+    this._loadingNodes.add(root)
+    try {
+      await this.loadPage(root, root.currentPage + 1)
+      this._onDidChangeTreeData.fire(root)
+    } finally {
+      this._loadingNodes.delete(root)
     }
   }
 
@@ -58,6 +104,8 @@ export default class CustomProvider extends BaseProvider {
    */
   async refreshRoot(root: TreeNode) {
     delete root.children
+    root.currentPage = 1
+    root.description = undefined
     this._onDidChangeTreeData.fire(root)
   }
 
@@ -84,9 +132,8 @@ export default class CustomProvider extends BaseProvider {
     if (element.children) {
       return element.children
     } else {
-      const children = await this.getElementData(element)
-      element.children = children
-      return children
+      await this.loadPage(element, 1)
+      return element.children!
     }
   }
 }

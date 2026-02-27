@@ -18,4 +18,9 @@ export default class Config {
   static autoSignIn(): boolean {
     return vscode.workspace.getConfiguration().get<boolean>('v2ex.browse.autoSignIn', true)
   }
+
+  /** 每页显示的主题数量 */
+  static pageSize(): number {
+    return vscode.workspace.getConfiguration().get<number>('v2ex.browse.pageSize', 10)
+  }
 }

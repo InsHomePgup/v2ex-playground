@@ -134,6 +134,30 @@ export function activate(context: vscode.ExtensionContext) {
     (root: TreeNode) => collectionProvider.refreshRoot(root)
   )
 
+  // 自定义视图事件：上一页
+  let cusDisposable5 = vscode.commands.registerCommand(
+    'v2ex-custom.prevPage',
+    (root: TreeNode) => customProvider.prevPage(root)
+  )
+
+  // 自定义视图事件：下一页
+  let cusDisposable6 = vscode.commands.registerCommand(
+    'v2ex-custom.nextPage',
+    (root: TreeNode) => customProvider.nextPage(root)
+  )
+
+  // 收藏视图事件：上一页
+  let colDisposable3 = vscode.commands.registerCommand(
+    'v2ex-collection.prevPage',
+    (root: TreeNode) => collectionProvider.prevPage(root)
+  )
+
+  // 收藏视图事件：下一页
+  let colDisposable4 = vscode.commands.registerCommand(
+    'v2ex-collection.nextPage',
+    (root: TreeNode) => collectionProvider.nextPage(root)
+  )
+
   // 测试页面
   // V2ex.openTestPage();
 
@@ -152,7 +176,11 @@ export function activate(context: vscode.ExtensionContext) {
     cusDisposable3,
     cusDisposable4,
     colDisposable1,
-    colDisposable2
+    colDisposable2,
+    cusDisposable5,
+    cusDisposable6,
+    colDisposable3,
+    colDisposable4
   )
 }
 

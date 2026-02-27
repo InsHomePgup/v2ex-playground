@@ -92,6 +92,22 @@
         "command": "v2ex-collection.refreshNode",
         "title": "刷新节点",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "v2ex-custom.prevPage",
+        "title": "上一页"
+      },
+      {
+        "command": "v2ex-custom.nextPage",
+        "title": "下一页"
+      },
+      {
+        "command": "v2ex-collection.prevPage",
+        "title": "上一页"
+      },
+      {
+        "command": "v2ex-collection.nextPage",
+        "title": "下一页"
       }
     ],
     "viewsContainers": {
@@ -214,6 +230,12 @@
           "type": "boolean",
           "default": true,
           "description": "登录后自动进行每日签到"
+        },
+        "v2ex.browse.pageSize": {
+          "type": "number",
+          "default": 10,
+          "enum": [10, 15, 20, 25, 30],
+          "description": "每页显示的主题数量"
         }
       }
     }

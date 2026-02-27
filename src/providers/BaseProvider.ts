@@ -28,6 +28,11 @@ export class TreeNode extends TreeItem {
   // 根节点属性-子节点
   public children?: TreeNode[]
 
+  // 根节点属性-当前页码
+  public currentPage: number = 1
+  // 根节点属性-总页数
+  public totalPage: number = 1
+
   // 子节点属性-主题id
   public topicId?: number
   /** 子节点属性-主题链接 */
